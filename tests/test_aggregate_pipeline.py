@@ -39,6 +39,30 @@ def _duration(path: str) -> float:
     return float(result.stdout.strip())
 
 
+def test_failed_remote_clip_skips_following_local_marker_and_continues():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        videos = root / "videos"
+        videos.mkdir()
+        _make_clip(videos / "2.mp4", with_audio=False, duration=0.3, color="blue")
+        source_infos = []
+        sequence = [
+            {"kind": "local", "value": "2"},
+            {"kind": "remote", "value": "https://example.com/fails"},
+            {"kind": "local", "value": "2"},
+            {"kind": "local", "value": "2"},
+        ]
+        with patch("aggregate_pipeline.download_clip", side_effect=RuntimeError("network")):
+            output = build_aggregate_video(
+                sequence, str(videos), str(root / "work"), None, source_infos
+            )
+        normalized = sorted((root / "work").glob("normalized_*.mp4"))
+        assert len(normalized) == 2
+        assert Path(output).is_file()
+        assert len(source_infos) == 4
+        assert source_infos[1] == {}
+
+
 def test_aggregate_watermark_is_top_right_legible_and_semitransparent():
     if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
         return

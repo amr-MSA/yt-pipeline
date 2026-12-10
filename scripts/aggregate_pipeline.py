@@ -113,7 +113,15 @@ def build_aggregate_video(
     if source_infos is not None:
         source_infos.clear()
 
+    skipped_indices: set[int] = set()
     for index, token in enumerate(sequence):
+        if index in skipped_indices:
+            # Keep source_infos aligned with the original sequence so the
+            # description never assigns a later source to the wrong item.
+            if source_infos is not None:
+                source_infos.append({})
+            print(f"[AGG] تجاهل المقطع المحلي التالي بعد فشل المقطع السابق: {token.get('value', '')}", flush=True)
+            continue
         source = token["value"]
         if token["kind"] == "local":
             source_path = videos / f"{source}.mp4"
@@ -123,20 +131,48 @@ def build_aggregate_video(
                 )
         else:
             source_path = work / f"source_{index}.mp4"
-            info = download_clip(source, str(source_path), cookies_env)
+            try:
+                info = download_clip(source, str(source_path), cookies_env)
+                if not source_path.is_file():
+                    candidates = sorted(work.glob(f"source_{index}.*"))
+                    if candidates:
+                        source_path = candidates[0]
+                if not source_path.is_file():
+                    raise FileNotFoundError("لم ينتج yt-dlp ملف المقطع البعيد.")
+            except Exception as exc:
+                if source_infos is not None:
+                    source_infos.append({})
+                next_index = index + 1
+                if next_index < len(sequence) and sequence[next_index].get("kind") == "local":
+                    skipped_indices.add(next_index)
+                print(
+                    f"[AGG] تعذر جلب المقطع {index + 1}؛ سيتم تجاهله مع الرقم المحلي التالي إن وجد: {exc}",
+                    flush=True,
+                )
+                continue
             if source_infos is not None:
                 source_infos.append(info if isinstance(info, dict) else {})
-            if not source_path.is_file():
-                candidates = sorted(work.glob(f"source_{index}.*"))
-                if candidates:
-                    source_path = candidates[0]
         if token["kind"] == "local" and source_infos is not None:
             source_infos.append(_probe_dimensions(source_path))
         if not source_path.is_file():
             raise FileNotFoundError(f"لم ينتج ملف للفيديو رقم {index + 1}.")
         target = work / f"normalized_{index:03d}.mp4"
-        _normalize(source_path, target)
+        try:
+            _normalize(source_path, target)
+        except Exception:
+            if token["kind"] == "remote":
+                if source_infos is not None:
+                    source_infos[-1] = {}
+                next_index = index + 1
+                if next_index < len(sequence) and sequence[next_index].get("kind") == "local":
+                    skipped_indices.add(next_index)
+                print(f"[AGG] فشل تجهيز المقطع البعيد {index + 1}؛ تم تخطيه بأمان.", flush=True)
+                continue
+            raise
         normalized.append(target)
+
+    if not normalized:
+        raise RuntimeError("لم يبق أي مقطع صالح لبناء التجميع بعد التخطي.")
 
     concat_file = work / "concat.txt"
     concat_file.write_text(
