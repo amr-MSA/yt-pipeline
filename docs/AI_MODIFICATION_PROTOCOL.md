@@ -95,3 +95,11 @@
 - **التعديل:** إضافة قواعد فحص المستودع، حماية الفصل عن `yt-pipeline-smart`، قاعدة تحديث الحالة الحالية، ومتطلبات الاختبارات والـcommit والـpush.
 - **الاختبارات:** تمت مراجعة وجود القوالب الثلاثة على `origin/main` وفحص حالة Git قبل الإضافة.
 - **Commit:** تم إنشاء هذا السجل في commit: `26428ba`.
+
+### 2026-12-10 — Manus
+
+- **الملفات:** `assets/aggregate_templates/wide.png`، `assets/aggregate_templates/tall.png`، `scripts/aggregate_template.py`، `scripts/aggregate_pipeline.py`، `scripts/telegram_utils.py`، `scripts/long_pipeline.py`، `tests/test_aggregate_template.py`، `README.md`.
+- **السبب:** إضافة قالبين لمسار `/agg` مع اختيار `عريض` أو `طويل`، وجعل `عريض` هو الافتراضي.
+- **التعديل:** فحص أبعاد أول مصدر فقط لتسجيل اتجاهه، ثم تطبيق قياس وقص موحدين على كامل التجميع قبل الرفع؛ الفشل يمنع الرفع.
+- **الاختبارات:** اختبارات السلامة الحالية، واختبارا القالبين، واختبار أبعاد FFmpeg.
+- **Commit:** سيُسجّل بعد إنشاء commit هذا التعديل.

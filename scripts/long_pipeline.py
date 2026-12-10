@@ -34,6 +34,7 @@ from youtube_auth import get_youtube_client
 from youtube_dedupe import append_request_marker, recent_request_markers, request_marker
 from source_validation import probe_source_url
 from aggregate_pipeline import build_aggregate_video
+from aggregate_template import render_aggregate_template
 from long_template import render_long_template
 import fixed_meta
 
@@ -208,6 +209,18 @@ def process_aggregate_item(
             os.environ.get("YT_COOKIES"),
             source_infos,
         )
+        rendered_path = os.path.join(work_dir, "aggregate_rendered.mp4")
+        selected_layout, first_orientation = render_aggregate_template(
+            final_path,
+            rendered_path,
+            item["aggregate"].get("layout", "landscape"),
+            source_infos,
+        )
+        final_path = rendered_path
+        print(
+            f"🎨 تم تطبيق قالب التجميع {selected_layout}؛ اتجاه أول مقطع: {first_orientation}",
+            flush=True,
+        )
         uploaded[key] = {
             "status": "uploading",
             "chat_id": chat_id,
@@ -215,6 +228,8 @@ def process_aggregate_item(
             "url": item.get("text", ""),
             "kind": "aggregate",
             "title": title,
+            "layout": selected_layout,
+            "first_source_orientation": first_orientation,
         }
         save_uploaded_messages(STATE_DIR, BOT_NAME, uploaded)
         source_list = fixed_meta.build_aggregate_source_list(
@@ -233,6 +248,8 @@ def process_aggregate_item(
             "url": item.get("text", ""),
             "kind": "aggregate",
             "published_at": int(time.time()),
+            "layout": selected_layout,
+            "first_source_orientation": first_orientation,
         }
         save_uploaded_messages(STATE_DIR, BOT_NAME, uploaded)
         acknowledge_pending_link(STATE_DIR, BOT_NAME, item)

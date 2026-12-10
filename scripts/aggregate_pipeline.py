@@ -62,6 +62,22 @@ def _normalize(input_path: Path, output_path: Path) -> None:
         raise RuntimeError(f"فشل توحيد الفيديو {input_path.name}: {result.stderr[-700:]}")
 
 
+def _probe_dimensions(input_path: Path) -> dict:
+    result = subprocess.run(
+        [
+            "ffprobe", "-v", "error", "-select_streams", "v:0",
+            "-show_entries", "stream=width,height", "-of", "json", str(input_path),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    import json
+
+    streams = json.loads(result.stdout).get("streams", [])
+    return streams[0] if streams else {}
+
+
 def _add_aggregate_watermark(input_path: Path, output_path: Path) -> None:
     """يضيف علامة القناة إلى ملفات /agg فقط، في زاوية آمنة بخلفية شفافة جزئياً."""
     watermark = (
@@ -115,7 +131,7 @@ def build_aggregate_video(
                 if candidates:
                     source_path = candidates[0]
         if token["kind"] == "local" and source_infos is not None:
-            source_infos.append({})
+            source_infos.append(_probe_dimensions(source_path))
         if not source_path.is_file():
             raise FileNotFoundError(f"لم ينتج ملف للفيديو رقم {index + 1}.")
         target = work / f"normalized_{index:03d}.mp4"

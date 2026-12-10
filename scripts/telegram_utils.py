@@ -21,6 +21,7 @@ LONG_COMMAND_RE = re.compile(
     re.IGNORECASE,
 )
 AGG_PREFIX_RE = re.compile(r"^\s*(?:/agg(?:@\w+)?|agg|تجميع)\b", re.IGNORECASE)
+AGG_LAYOUT_RE = re.compile(r"^(?P<layout>طويل|عريض)\b\s*", re.IGNORECASE)
 AGG_TOKEN_RE = re.compile(r"https?://[^\s<>]+|[123](?:\.mp4)?", re.IGNORECASE)
 TAKE_TITLE_COMMAND_RE = re.compile(r"^/take(?:@\w+)?$", re.IGNORECASE)
 DEFAULT_TITLE_COMMAND_RE = re.compile(r"^/d(?:@\w+)?$", re.IGNORECASE)
@@ -83,6 +84,11 @@ def parse_aggregate_command(text: str) -> dict:
     if not match:
         raise ValueError("يجب أن تبدأ الرسالة بـ /agg أو تجميع.")
     rest = (text or "")[match.end():].strip()
+    layout = "landscape"
+    layout_match = AGG_LAYOUT_RE.match(rest)
+    if layout_match:
+        layout = "portrait" if layout_match.group("layout") == "طويل" else "landscape"
+        rest = rest[layout_match.end():].strip()
     first_token = AGG_TOKEN_RE.search(rest)
     if not first_token:
         raise ValueError("أضف رابط مقطع واحداً على الأقل بعد أمر التجميع.")
@@ -116,7 +122,7 @@ def parse_aggregate_command(text: str) -> dict:
         raise ValueError("أضف رابط مقطع واحداً على الأقل.")
     if any(item["kind"] == "local" and item["value"] not in {"1", "2", "3"} for item in tokens):
         raise ValueError("الملفات المحلية المسموحة حالياً هي 1.mp4 و2.mp4 و3.mp4 فقط.")
-    return {"title": title or None, "sequence": tokens}
+    return {"title": title or None, "sequence": tokens, "layout": layout}
 
 
 def extract_inline_title(text: str) -> str | None:
