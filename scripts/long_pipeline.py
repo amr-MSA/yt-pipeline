@@ -34,6 +34,7 @@ from youtube_auth import get_youtube_client
 from youtube_dedupe import append_request_marker, recent_request_markers, request_marker
 from source_validation import probe_source_url
 from aggregate_pipeline import build_aggregate_video
+from long_template import render_long_template
 import fixed_meta
 
 PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -457,6 +458,15 @@ def main():
             if not os.path.isfile(actual_file):
                 raise FileNotFoundError("yt-dlp لم ينتج ملف الفيديو المتوقع.")
 
+            rendered_file = os.path.join(DOWNLOAD_DIR, f"rendered_{idx}.mp4")
+            selected_template = render_long_template(
+                actual_file,
+                rendered_file,
+                item.get("template_number"),
+            )
+            actual_file = rendered_file
+            print(f"🎨 تم تطبيق القالب {selected_template} قبل الرفع", flush=True)
+
             # سجّل بدء طلب الرفع قبل استدعاء YouTube. إذا انقطع الاتصال بعد
             # قبول الطلب فلن نملك videoId، لذلك نمنع إعادة الرفع التلقائي.
             uploaded[key] = {
@@ -464,6 +474,7 @@ def main():
                 "chat_id": chat_id,
                 "message_id": message_id,
                 "url": url,
+                "template_number": selected_template,
             }
             save_uploaded_messages(STATE_DIR, BOT_NAME, uploaded)
             print("📤 رفع على يوتيوب (public)...")
@@ -478,6 +489,7 @@ def main():
                 "message_id": message_id,
                 "video_id": video_id,
                 "url": url,
+                "template_number": selected_template,
                 "published_at": int(time.time()),
             }
             save_uploaded_messages(STATE_DIR, BOT_NAME, uploaded)

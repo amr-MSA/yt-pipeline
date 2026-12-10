@@ -1,0 +1,78 @@
+"""Render Long videos inside one of the channel's vertical artwork templates."""
+from __future__ import annotations
+
+import os
+import re
+import subprocess
+from pathlib import Path
+
+PROJECT_DIR = Path(__file__).resolve().parent.parent
+TEMPLATE_DIR = PROJECT_DIR / "assets" / "long_templates"
+CANVAS_W, CANVAS_H = 941, 1672
+
+# Inner video windows measured from the supplied 941x1672 artwork.
+TEMPLATE_WINDOWS = {
+    1: (181, 273, 694, 1116),
+    2: (117, 267, 707, 1064),
+    3: (82, 285, 730, 1088),
+}
+
+
+def normalize_template_number(value: object) -> int:
+    """Return a supported template number; invalid or absent values use 1."""
+    match = re.fullmatch(r"\s*([0-9]+)\s*", str(value or ""))
+    if not match:
+        return 1
+    number = int(match.group(1))
+    return number if number in TEMPLATE_WINDOWS else 1
+
+
+def _duration(path: str) -> str:
+    result = subprocess.run(
+        [
+            "ffprobe", "-v", "error", "-show_entries", "format=duration",
+            "-of", "default=noprint_wrappers=1:nokey=1", path,
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    seconds = float(result.stdout.strip())
+    if seconds <= 0:
+        raise RuntimeError("تعذر تحديد مدة الفيديو المصدر")
+    return f"{seconds:.6f}"
+
+
+def render_long_template(raw_path: str, final_path: str, template_number: object = 1) -> int:
+    """Render raw_path into final_path and return the selected template number."""
+    selected = normalize_template_number(template_number)
+    template_path = TEMPLATE_DIR / f"{selected}.png"
+    if not template_path.is_file():
+        raise FileNotFoundError(f"قالب الفيديو غير موجود: {template_path}")
+
+    x, y, width, height = TEMPLATE_WINDOWS[selected]
+    duration = _duration(raw_path)
+    os.makedirs(os.path.dirname(final_path) or ".", exist_ok=True)
+
+    # Put the cropped source behind the artwork, then make only the measured
+    # inner window transparent in the artwork so its border and decorations stay visible.
+    filter_complex = (
+        f"[0:v]scale={width}:{height}:force_original_aspect_ratio=increase,"
+        f"crop={width}:{height}:(iw-{width})/2:(ih-{height})/2,setsar=1[video];"
+        f"color=c=black:s={CANVAS_W}x{CANVAS_H}:r=30[base];"
+        f"[base][video]overlay={x}:{y}:shortest=1[composed];"
+        f"[1:v]format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':"
+        f"a='if(between(X,{x},{x + width - 1})*between(Y,{y},{y + height - 1}),0,255)'[frame];"
+        f"[composed][frame]overlay=0:0:format=auto[outv]"
+    )
+    command = [
+        "ffmpeg", "-y", "-i", raw_path, "-loop", "1", "-i", str(template_path),
+        "-filter_complex", filter_complex, "-map", "[outv]", "-map", "0:a?",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+        "-c:a", "aac", "-b:a", "128k", "-pix_fmt", "yuv420p", "-r", "30",
+        "-t", duration, "-shortest", "-movflags", "+faststart", final_path,
+    ]
+    result = subprocess.run(command, capture_output=True, text=True)
+    if result.returncode:
+        raise RuntimeError(f"فشل دمج القالب {selected}: {result.stderr[-800:]}")
+    return selected

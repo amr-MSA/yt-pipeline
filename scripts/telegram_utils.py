@@ -128,6 +128,15 @@ def extract_inline_title(text: str) -> str | None:
     return title or None
 
 
+def extract_template_number(text: str, url: str) -> str | None:
+    """Extract the quoted template selector immediately following a URL."""
+    match = re.search(
+        re.escape(url) + r"\s*[\"“](?P<number>\d+)[\"”]",
+        text or "",
+    )
+    return match.group("number") if match else None
+
+
 def is_boundary_marker(text: str) -> bool:
     """يتعرف على رسالة تحكم مكونة من أرقام/رموز فقط، مثل ``1`` أو ``.``."""
     stripped = text.strip()
@@ -429,6 +438,7 @@ def fetch_new_links(
             if index == 0 and inline_title:
                 item["title_mode"] = "custom"
                 item["title_override"] = inline_title
+            item["template_number"] = extract_template_number(text, u)
             # التكرار الذكي: نفس الرابط بصيغة مختلفة أو مع tracking لا ينشئ طلبًا جديدًا.
             if canonical not in inbox and not any(_inbox_key(x) == canonical for x in new_links):
                 new_links.append(item)
