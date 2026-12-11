@@ -12,12 +12,18 @@ TEMPLATE_DIR = PROJECT_DIR / "assets" / "long_templates"
 # 941px wide, so normalize it to an even 940px canvas before compositing.
 CANVAS_W, CANVAS_H = 940, 1672
 
-# Inner video windows measured from the supplied 941x1672 artwork.
+# Inner video windows measured from the supplied artwork. Template 1's opening
+# runs almost to the subscribe banner, so its height is intentionally longer
+# than the earlier rectangle used by the first implementation.
 TEMPLATE_WINDOWS = {
-    1: (181, 273, 694, 1116),
+    1: (181, 273, 694, 1156),
     2: (117, 267, 707, 1064),
     3: (82, 285, 730, 1088),
 }
+
+# The artwork's gold frame has visibly rounded corners. Keep the existing
+# rectangular behavior for templates 2 and 3 until their openings are measured.
+TEMPLATE_CORNER_RADII = {1: 48, 2: 0, 3: 0}
 
 
 def normalize_template_number(value: object) -> int:
@@ -53,11 +59,25 @@ def render_long_template(raw_path: str, final_path: str, template_number: object
         raise FileNotFoundError(f"قالب الفيديو غير موجود: {template_path}")
 
     x, y, width, height = TEMPLATE_WINDOWS[selected]
+    radius = TEMPLATE_CORNER_RADII[selected]
     duration = _duration(raw_path)
     os.makedirs(os.path.dirname(final_path) or ".", exist_ok=True)
 
     # Put the cropped source behind the artwork, then make only the measured
     # inner window transparent in the artwork so its border and decorations stay visible.
+    if radius:
+        center_x = x + (width - 1) / 2
+        center_y = y + (height - 1) / 2
+        rounded_alpha = (
+            f"if(lte(hypot(max(abs(X-{center_x})-({width}/2-{radius}),0),"
+            f"max(abs(Y-{center_y})-({height}/2-{radius}),0)),{radius}),0,255)"
+        )
+    else:
+        rounded_alpha = (
+            f"if(between(X,{x},{x + width - 1})*"
+            f"between(Y,{y},{y + height - 1}),0,255)"
+        )
+
     filter_complex = (
         f"[0:v]scale={width}:{height}:force_original_aspect_ratio=increase,"
         f"crop={width}:{height}:(iw-{width})/2:(ih-{height})/2,setsar=1[video];"
@@ -65,7 +85,7 @@ def render_long_template(raw_path: str, final_path: str, template_number: object
         f"[base][video]overlay={x}:{y}:shortest=1[composed];"
         f"[1:v]scale={CANVAS_W}:{CANVAS_H},format=rgba,"
         f"geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':"
-        f"a='if(between(X,{x},{x + width - 1})*between(Y,{y},{y + height - 1}),0,255)'[frame];"
+        f"a='{rounded_alpha}'[frame];"
         f"[composed][frame]overlay=0:0:format=auto[outv]"
     )
     command = [

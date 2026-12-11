@@ -33,7 +33,7 @@ def test_template_rendering_produces_vertical_mp4():
         subprocess.run(
             [
                 "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
-                "-f", "lavfi", "-i", "testsrc2=size=320x180:rate=15",
+                "-f", "lavfi", "-i", "color=c=red:size=320x180:rate=15",
                 "-t", "0.5", "-c:v", "libx264", "-pix_fmt", "yuv420p", str(source),
             ],
             check=True,
@@ -48,3 +48,13 @@ def test_template_rendering_produces_vertical_mp4():
         ).strip()
         # The artwork is normalized to an even width for H.264/YUV420.
         assert dimensions == "940x1672"
+        bottom_pixel = subprocess.check_output(
+            [
+                "ffmpeg", "-v", "error", "-i", str(output),
+                "-vf", "crop=2:2:470:1400,format=rgb24",
+                "-frames:v", "1", "-f", "rawvideo", "-",
+            ]
+        )
+        # The source must still reach the lower part of the template opening;
+        # a black pixel here indicates that the old short rectangle returned.
+        assert bottom_pixel[0] > 100 and bottom_pixel[1] < 100 and bottom_pixel[2] < 100
