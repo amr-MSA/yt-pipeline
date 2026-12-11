@@ -94,7 +94,7 @@
 - **السبب:** بعض روابط Instagram تفشل مع yt-dlp برسالة عدم إتاحة المحتوى للجميع؛ طلب المستخدم استخدام السر `INSTAGRAM_COC` كمحاولة ثانية ثم Instaloader كحل أخير.
 - **التعديل:** إضافة fallback مشترك بالترتيب: yt-dlp بالcookies الحالية، ثم yt-dlp بملف `INSTAGRAM_COC`، ثم Instaloader للمقاطع العامة؛ وتطبيقه على Long و`/agg` والفحص المسبق للمصدر.
 - **الاختبارات:** `python3 -m py_compile scripts/*.py tests/*.py`، `python3 tests/test_instagram_fallback.py`، `python3 tests/run_safety_tests.py`، و`git diff --check` — ستُحدّث النتيجة النهائية ورقم commit بعد الإكمال.
-- **Commit:** سيُسجّل بعد إنشاء commit هذا التعديل.
+- **Commit:** تم إنشاء التعديل البرمجي في commit: `a315723`؛ وسيُسجّل commit التوثيق بعد تحديث هذا السطر.
 
 ### 2026-12-10 — Manus
 
