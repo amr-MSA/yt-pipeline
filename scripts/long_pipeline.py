@@ -36,6 +36,7 @@ from source_validation import probe_source_url
 from aggregate_pipeline import build_aggregate_video
 from aggregate_template import render_aggregate_template
 from long_template import render_long_template
+from instagram_fallback import download_instagram, is_instagram_url
 import fixed_meta
 
 PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -65,6 +66,13 @@ DEFAULT_DESCRIPTION = """أستغفر الله العظيم واتوب إليه 
 
 def download_video(url: str, out_path: str) -> dict:
     print(f"[LONG][DOWNLOAD] START: {url}", flush=True)
+    if is_instagram_url(url):
+        return download_instagram(
+            url,
+            out_path,
+            os.environ.get("YT_COOKIES"),
+            os.environ.get("INSTAGRAM_COC"),
+        )
     ydl_opts = {
         "format": "bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/bv*+ba/best",
         "outtmpl": out_path,
@@ -208,6 +216,7 @@ def process_aggregate_item(
             work_dir,
             os.environ.get("YT_COOKIES"),
             source_infos,
+            os.environ.get("INSTAGRAM_COC"),
         )
         rendered_path = os.path.join(work_dir, "aggregate_rendered.mp4")
         selected_layout, first_orientation = render_aggregate_template(
@@ -351,7 +360,11 @@ def main():
             continue
         print(f"[LONG][SOURCE_CHECK] START: {item['url']}", flush=True)
         try:
-            probe_source_url(item["url"], os.environ.get("YT_COOKIES"))
+            probe_source_url(
+                item["url"],
+                os.environ.get("YT_COOKIES"),
+                os.environ.get("INSTAGRAM_COC"),
+            )
             source_checked_links.append(item)
             print("[LONG][SOURCE_CHECK] OK: المصدر قابل للمعالجة", flush=True)
         except Exception as exc:

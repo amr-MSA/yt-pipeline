@@ -22,13 +22,16 @@ https://example.com/video "2"
 
 ## التشغيل
 
-الـWorkflow الفعال الوحيد هو `.github/workflows/long_pipeline.yml`. يعمل كل ساعة أو يدويًا.
+الـWorkflow الفعال الوحيد هو `.github/workflows/long_pipeline.yml`. يعمل وفق أوقات الجدولة المعرفة فيه أو يدويًا.
 
 الأسرار المطلوبة في هذا المستودع:
 
 - `LONG_BOT_TOKEN`
 - `YOUTUBE_TOKEN_JSON` للقناة الحالية
 - `YT_COOKIES` عند الحاجة للتنزيل
+- `INSTAGRAM_COC` (اختياري) لملف cookies الخاص بـInstagram فقط.
+
+عند وصول رابط Instagram، يحاول مسار Long التنزيل بالترتيب التالي: yt-dlp بالمسار الحالي، ثم yt-dlp باستخدام `INSTAGRAM_COC`، ثم Instaloader للمقاطع العامة فقط. لا يمكن لأي خطوة تجاوز مقطع خاص أو محذوف أو غير متاح للحساب.
 
 ## الفصل
 

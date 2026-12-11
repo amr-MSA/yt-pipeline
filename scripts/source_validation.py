@@ -4,14 +4,22 @@ from __future__ import annotations
 import yt_dlp
 
 from cookie_utils import temporary_cookie_file
+from instagram_fallback import is_instagram_url, probe_instagram
 
 
-def probe_source_url(url: str, cookies_env: str | None = None) -> dict:
+def probe_source_url(
+    url: str,
+    cookies_env: str | None = None,
+    instagram_cookies_env: str | None = None,
+) -> dict:
     """Resolve a source URL with yt-dlp without downloading media.
 
     This intentionally runs before YouTube OAuth so source failures (private,
     deleted, unsupported, or blocked URLs) are reported as source failures.
     """
+    if is_instagram_url(url):
+        return probe_instagram(url, cookies_env, instagram_cookies_env)
+
     ydl_opts = {
         "quiet": True,
         "no_warnings": True,

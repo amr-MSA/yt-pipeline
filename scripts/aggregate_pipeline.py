@@ -7,9 +7,18 @@ from pathlib import Path
 import yt_dlp
 
 from cookie_utils import temporary_cookie_file
+from instagram_fallback import download_instagram, is_instagram_url
 
 
-def download_clip(url: str, out_path: str, cookies_env: str | None) -> dict:
+def download_clip(
+    url: str,
+    out_path: str,
+    cookies_env: str | None,
+    instagram_cookies_env: str | None = None,
+) -> dict:
+    if is_instagram_url(url):
+        return download_instagram(url, out_path, cookies_env, instagram_cookies_env)
+
     options = {
         "format": "bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/best",
         "outtmpl": out_path,
@@ -104,6 +113,7 @@ def build_aggregate_video(
     work_dir: str,
     cookies_env: str | None,
     source_infos: list[dict] | None = None,
+    instagram_cookies_env: str | None = None,
 ) -> str:
     """يبني ملف mp4 نهائياً ويحافظ على ترتيب sequence كما ورد في الرسالة."""
     videos = Path(videos_dir)
@@ -132,7 +142,15 @@ def build_aggregate_video(
         else:
             source_path = work / f"source_{index}.mp4"
             try:
-                info = download_clip(source, str(source_path), cookies_env)
+                if instagram_cookies_env is None:
+                    info = download_clip(source, str(source_path), cookies_env)
+                else:
+                    info = download_clip(
+                        source,
+                        str(source_path),
+                        cookies_env,
+                        instagram_cookies_env,
+                    )
                 if not source_path.is_file():
                     candidates = sorted(work.glob(f"source_{index}.*"))
                     if candidates:

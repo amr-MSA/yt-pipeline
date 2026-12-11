@@ -56,6 +56,7 @@ jobs:
           LONG_BOT_TOKEN: ${{ secrets.LONG_BOT_TOKEN }}
           YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
           YT_COOKIES: ${{ secrets.YT_COOKIES }}
+          INSTAGRAM_COC: ${{ secrets.INSTAGRAM_COC }}
           PIPELINE_RUN_MODE: ${{ github.event_name == 'workflow_dispatch' && 'manual' || 'daily' }}
         run: python -u long_pipeline.py
 
