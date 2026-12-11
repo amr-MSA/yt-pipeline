@@ -93,8 +93,8 @@
 - **الملفات:** `scripts/long_template.py`، `tests/test_long_template.py`، `assets/README.md`.
 - **السبب:** فشل تشغيل GitHub Actions عند استخدام FFmpeg 8.0.1 في اختبار قالب Long؛ كانت لوحة القالب بعرض فردي `941px`، ففشل ترميز H.264/YUV420 برسالة `Could not open encoder before EOF`.
 - **التعديل:** جعل لوحة الإخراج `940×1672`، وتطبيع صورة القالب إلى الأبعاد الزوجية قبل تطبيق القناع، مع تحديث الاختبار ووصف الأصول.
-- **الاختبارات:** ستُسجّل النتيجة النهائية بعد تشغيل الاختبارات المحلية وGitHub Actions.
-- **Commit/PR:** سيُحدّث بعد إنشاء الـPR ودمجه.
+- **الاختبارات:** اختبار قالب Long، و`python3 -m py_compile scripts/*.py tests/*.py`، و`python3 tests/run_safety_tests.py` بعد تثبيت `requirements.txt`، و`python3 tests/validate_repo.py`، و`git diff --check` — كلها ناجحة محليًا. لا توجد فحوصات GitHub Actions مفعلة لهذا المستودع.
+- **Commit/PR:** الإصلاح في `8ade450` ضمن PR رقم `7`.
 
 ### 2026-12-11 — Manus
 
