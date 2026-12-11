@@ -8,7 +8,9 @@ from pathlib import Path
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 TEMPLATE_DIR = PROJECT_DIR / "assets" / "long_templates"
-CANVAS_W, CANVAS_H = 941, 1672
+# H.264 with yuv420p requires even output dimensions. The source artwork is
+# 941px wide, so normalize it to an even 940px canvas before compositing.
+CANVAS_W, CANVAS_H = 940, 1672
 
 # Inner video windows measured from the supplied 941x1672 artwork.
 TEMPLATE_WINDOWS = {
@@ -61,7 +63,8 @@ def render_long_template(raw_path: str, final_path: str, template_number: object
         f"crop={width}:{height}:(iw-{width})/2:(ih-{height})/2,setsar=1[video];"
         f"color=c=black:s={CANVAS_W}x{CANVAS_H}:r=30[base];"
         f"[base][video]overlay={x}:{y}:shortest=1[composed];"
-        f"[1:v]format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':"
+        f"[1:v]scale={CANVAS_W}:{CANVAS_H},format=rgba,"
+        f"geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':"
         f"a='if(between(X,{x},{x + width - 1})*between(Y,{y},{y + height - 1}),0,255)'[frame];"
         f"[composed][frame]overlay=0:0:format=auto[outv]"
     )
