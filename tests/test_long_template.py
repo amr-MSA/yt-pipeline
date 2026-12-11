@@ -46,6 +46,5 @@ def test_template_rendering_produces_vertical_mp4():
             ],
             text=True,
         ).strip()
-        # YUV420 requires an even width, so FFmpeg rounds the 941px artwork
-        # canvas down by one pixel for broad YouTube compatibility.
+        # The artwork is normalized to an even width for H.264/YUV420.
         assert dimensions == "940x1672"
