@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import re
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -27,11 +28,13 @@ TEMPLATE_CORNER_RADII = {1: 48, 2: 0, 3: 0}
 
 
 def normalize_template_number(value: object) -> int:
-    """Return a supported template number; invalid or absent values use 1."""
+    """Return a supported template number; 0 disables templating."""
     match = re.fullmatch(r"\s*([0-9]+)\s*", str(value or ""))
     if not match:
         return 1
     number = int(match.group(1))
+    if number == 0:
+        return 0
     return number if number in TEMPLATE_WINDOWS else 1
 
 
@@ -52,8 +55,13 @@ def _duration(path: str) -> str:
 
 
 def render_long_template(raw_path: str, final_path: str, template_number: object = 1) -> int:
-    """Render raw_path into final_path and return the selected template number."""
+    """Render raw_path, or copy it unchanged when selector is 0."""
     selected = normalize_template_number(template_number)
+    os.makedirs(os.path.dirname(final_path) or ".", exist_ok=True)
+    if selected == 0:
+        shutil.copy2(raw_path, final_path)
+        return 0
+
     template_path = TEMPLATE_DIR / f"{selected}.png"
     if not template_path.is_file():
         raise FileNotFoundError(f"قالب الفيديو غير موجود: {template_path}")
@@ -61,8 +69,6 @@ def render_long_template(raw_path: str, final_path: str, template_number: object
     x, y, width, height = TEMPLATE_WINDOWS[selected]
     radius = TEMPLATE_CORNER_RADII[selected]
     duration = _duration(raw_path)
-    os.makedirs(os.path.dirname(final_path) or ".", exist_ok=True)
-
     # Put the cropped source behind the artwork, then make only the measured
     # inner window transparent in the artwork so its border and decorations stay visible.
     if radius:

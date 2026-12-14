@@ -495,7 +495,10 @@ def main():
                 item.get("template_number"),
             )
             actual_file = rendered_file
-            print(f"🎨 تم تطبيق القالب {selected_template} قبل الرفع", flush=True)
+            if selected_template == 0:
+                print("🎨 تم تعطيل القالب؛ سيُرفع الفيديو الأصلي كما هو", flush=True)
+            else:
+                print(f"🎨 تم تطبيق القالب {selected_template} قبل الرفع", flush=True)
 
             # سجّل بدء طلب الرفع قبل استدعاء YouTube. إذا انقطع الاتصال بعد
             # قبول الطلب فلن نملك videoId، لذلك نمنع إعادة الرفع التلقائي.
