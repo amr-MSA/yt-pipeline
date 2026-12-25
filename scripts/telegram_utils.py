@@ -137,17 +137,20 @@ def extract_inline_title(text: str) -> str | None:
 def extract_template_number(text: str, url: str) -> str | None:
     """Extract one trailing template selector from a non-aggregate message.
 
-    More than one trailing number is deliberately rejected so the caller falls
-    back to template 1. Aggregate parsing happens earlier and owns its numbers
-    as local clip names, so it never calls this function.
+    More than one trailing selector is deliberately rejected so the caller
+    falls back to template 1. The named ``رمضان`` selector is accepted as-is.
+    Aggregate parsing happens earlier and owns its numbers as local clip names,
+    so it never calls this function.
     """
     start = (text or "").find(url)
     if start < 0:
         return None
     suffix = (text or "")[start + len(url):].strip()
-    match = re.fullmatch(r"[\s\W]*([0-9٠-٩])[\s\W]*", suffix)
+    match = re.fullmatch(r"[\s\W]*(?:([0-9٠-٩]+)|(رمضان))[\s\W]*", suffix)
     if not match:
         return None
+    if match.group(2):
+        return "رمضان"
     return match.group(1).translate(str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789"))
 
 

@@ -20,15 +20,27 @@ TEMPLATE_WINDOWS = {
     1: (181, 273, 694, 1156),
     2: (117, 267, 707, 1064),
     3: (82, 285, 730, 1088),
+    # The Ramadan artwork leaves a large, undecorated vertical opening in the
+    # middle. Keep the side ornaments and the subscribe/cannon footer visible.
+    "ramadan": (38, 350, 864, 1000),
+}
+
+TEMPLATE_FILES = {
+    1: "1.png",
+    2: "2.png",
+    3: "3.png",
+    "ramadan": "ramadan.png",
 }
 
 # The artwork's gold frame has visibly rounded corners. Keep the existing
 # rectangular behavior for templates 2 and 3 until their openings are measured.
-TEMPLATE_CORNER_RADII = {1: 48, 2: 0, 3: 0}
+TEMPLATE_CORNER_RADII = {1: 48, 2: 0, 3: 0, "ramadan": 0}
 
 
-def normalize_template_number(value: object) -> int:
-    """Return a supported template number; 0 disables templating."""
+def normalize_template_number(value: object) -> int | str:
+    """Return a supported template selector; 0 disables templating."""
+    if str(value or "").strip().casefold() == "رمضان":
+        return "ramadan"
     match = re.fullmatch(r"\s*([0-9]+)\s*", str(value or ""))
     if not match:
         return 1
@@ -54,7 +66,7 @@ def _duration(path: str) -> str:
     return f"{seconds:.6f}"
 
 
-def render_long_template(raw_path: str, final_path: str, template_number: object = 1) -> int:
+def render_long_template(raw_path: str, final_path: str, template_number: object = 1) -> int | str:
     """Render raw_path, or copy it unchanged when selector is 0."""
     selected = normalize_template_number(template_number)
     os.makedirs(os.path.dirname(final_path) or ".", exist_ok=True)
@@ -62,7 +74,7 @@ def render_long_template(raw_path: str, final_path: str, template_number: object
         shutil.copy2(raw_path, final_path)
         return 0
 
-    template_path = TEMPLATE_DIR / f"{selected}.png"
+    template_path = TEMPLATE_DIR / TEMPLATE_FILES[selected]
     if not template_path.is_file():
         raise FileNotFoundError(f"قالب الفيديو غير موجود: {template_path}")
 

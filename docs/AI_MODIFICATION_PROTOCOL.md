@@ -88,6 +88,14 @@
 
 ## سجل التعديلات
 
+### 2026-12-25 — Manus
+
+- **الملفات:** `assets/long_templates/ramadan.png`، `scripts/long_template.py`، `scripts/telegram_utils.py`، `tests/test_long_template.py`، `README.md`، `assets/README.md`.
+- **السبب:** إضافة إطار رمضاني يمكن اختياره باسم واضح بعد رابط الفيديو في مستودع `yt-pipeline` غير الذكي.
+- **التعديل:** إضافة الصورة المرفقة كمؤثر `رمضان`، وقبول الاسم بعد الرابط مع أو بدون تنصيص، وتطبيقه على نافذة الفيديو الوسطية مع إبقاء الزخارف واللافتة السفلية ظاهرة.
+- **الاختبارات:** `python3 -m pytest -q tests/test_long_template.py` — 6 ناجحة؛ `python3 tests/run_safety_tests.py`، `python3 tests/validate_repo.py`، `python3 -m py_compile scripts/*.py tests/*.py`، و`git diff --check` — ناجحة.
+- **Commit/PR:** سيُحدّث بعد إنشاء الـcommit والرفع.
+
 ### 2026-12-11 — Manus
 
 - **الملفات:** `scripts/long_template.py`، `tests/test_long_template.py`.
