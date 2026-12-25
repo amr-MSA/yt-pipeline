@@ -13,13 +13,13 @@ TEMPLATE_DIR = PROJECT_DIR / "assets" / "long_templates"
 # 941px wide, so normalize it to an even 940px canvas before compositing.
 CANVAS_W, CANVAS_H = 940, 1672
 
-# Inner video windows measured from the supplied artwork. Template 1's opening
-# runs almost to the subscribe banner, so its height is intentionally longer
-# than the earlier rectangle used by the first implementation.
+# Inner video windows measured from the supplied artwork. The new default
+# artwork has a broad blank center; the former default is retained as template 4.
 TEMPLATE_WINDOWS = {
-    1: (181, 273, 694, 1156),
+    1: (40, 220, 860, 1200),
     2: (117, 267, 707, 1064),
     3: (82, 285, 730, 1088),
+    4: (181, 273, 694, 1156),
     # The Ramadan artwork leaves a large, undecorated vertical opening in the
     # middle. Keep the side ornaments and the subscribe/cannon footer visible.
     "ramadan": (38, 350, 864, 1000),
@@ -29,12 +29,13 @@ TEMPLATE_FILES = {
     1: "1.png",
     2: "2.png",
     3: "3.png",
+    4: "4.png",
     "ramadan": "ramadan.png",
 }
 
-# The artwork's gold frame has visibly rounded corners. Keep the existing
-# rectangular behavior for templates 2 and 3 until their openings are measured.
-TEMPLATE_CORNER_RADII = {1: 48, 2: 0, 3: 0, "ramadan": 0}
+# The former default's gold frame has visibly rounded corners. The new default
+# and templates 2/3 use rectangular openings matching their artwork.
+TEMPLATE_CORNER_RADII = {1: 0, 2: 0, 3: 0, 4: 48, "ramadan": 0}
 
 
 def normalize_template_number(value: object) -> int | str:

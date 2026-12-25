@@ -17,8 +17,9 @@
 - `assets/long_templates/1.png`
 - `assets/long_templates/2.png`
 - `assets/long_templates/3.png`
+- `assets/long_templates/4.png`
 
-القالب 1 هو الافتراضي. لا تستبدل هذه الصور أو تنقلها إلى مستودع Smart عند تعديل مسار Long.
+القالب 1 هو الافتراضي، والقالب 4 يحفظ الصورة الافتراضية السابقة. لا تستبدل هذه الصور أو تنقلها إلى مستودع Smart عند تعديل مسار Long.
 
 ## كيف تسجل التعديل
 
@@ -87,6 +88,14 @@
 - تحديث سجل التعديلات في نهاية هذا الملف.
 
 ## سجل التعديلات
+
+### 2026-12-25 — Manus
+
+- **الملفات:** `assets/long_templates/1.png`، `assets/long_templates/4.png`، `scripts/long_template.py`، `tests/test_long_template.py`، `README.md`، `assets/README.md`.
+- **السبب:** جعل الصورة المرفقة هي القالب الافتراضي، مع الاحتفاظ بالصورة الافتراضية السابقة برقم `4`.
+- **التعديل:** استبدال محتوى القالب `1` بالصورة الجديدة، نقل القالب السابق إلى `4`، وتحديث نافذة الفيديو وتوثيق القوالب المدعومة.
+- **الاختبارات:** `python3 -m pytest -q tests/test_long_template.py` — 7 ناجحة؛ `python3 tests/run_safety_tests.py`، `python3 tests/validate_repo.py`، `python3 -m py_compile scripts/*.py tests/*.py`، و`git diff --check` — ناجحة.
+- **Commit/PR:** سيُحدّث بعد إنشاء الـcommit والرفع.
 
 ### 2026-12-25 — Manus
 

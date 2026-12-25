@@ -15,6 +15,7 @@ def test_template_selector_defaults_safely():
     assert normalize_template_number("0") == 0
     assert normalize_template_number("2") == 2
     assert normalize_template_number("3") == 3
+    assert normalize_template_number("4") == 4
     assert normalize_template_number("رمضان") == "ramadan"
     assert normalize_template_number("9") == 1
     assert normalize_template_number("bad") == 1
@@ -90,6 +91,10 @@ def test_template_rendering_produces_vertical_mp4():
         # The source must still reach the lower part of the template opening;
         # a black pixel here indicates that the old short rectangle returned.
         assert bottom_pixel[0] > 100 and bottom_pixel[1] < 100 and bottom_pixel[2] < 100
+
+
+def test_former_default_is_available_as_template_four():
+    assert normalize_template_number("4") == 4
 
 
 def test_zero_selector_copies_source_without_template():
